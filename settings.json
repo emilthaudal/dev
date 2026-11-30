@@ -44,7 +44,7 @@
     "[javascript]": {
         "editor.defaultFormatter": "esbenp.prettier-vscode",
     },
-    "workbench.colorTheme": "Embark Theme",
+    "workbench.colorTheme": "Catppuccin Macchiato",
     "workbench.iconTheme": "catppuccin-macchiato",
     "go.buildTags": "integration",
     "go.useLanguageServer": true,

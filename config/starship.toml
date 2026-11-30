@@ -5,8 +5,9 @@
 
 palette = "embark"
 
-# Wait 10ms for starship to check files under current directory.
-scan_timeout = 10
+# Wait up to 100ms for starship to check files under current directory
+# (the first scan after login can be slow while the disk cache is cold).
+scan_timeout = 100
 command_timeout = 500
 
 # Inserts a blank line between shell prompts
@@ -33,10 +34,10 @@ $character"""
 # ── OS ───────────────────────────────────────────────────────────────────────
 [os]
 disabled = false
-style = "bg:surface fg:purple"
+style = "fg:purple"
 
 [os.symbols]
-Macos = " "
+Macos = " "
 
 # ── USERNAME ────────────────────────────────────────────────────────────────
 [username]
