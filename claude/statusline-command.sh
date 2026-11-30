@@ -18,6 +18,18 @@ duration_ms=$(echo "$input" | jq -r '.cost.total_duration_ms // empty')
 lines_added=$(echo "$input" | jq -r '.cost.total_lines_added // empty')
 lines_removed=$(echo "$input" | jq -r '.cost.total_lines_removed // empty')
 
+# Prism's status bar (tracks EMI-408) shows the limits from here: prism server reads usage.json. Written at most once a
+# minute (the minute is in the file), atomically, and never in the way of drawing the status line.
+if [ -n "$five_hour" ] || [ -n "$seven_day" ]; then
+    (
+        usage_file="${TRACKS_HOME:-$HOME/.local/state/tracks}/usage.json"
+        [ -d "$(dirname "$usage_file")" ] || exit 0
+        usage=$(echo "$input" | jq -c --arg at "$(date -u +%Y-%m-%dT%H:%M:00Z)" '{at: $at, five_hour: .rate_limits.five_hour, seven_day: .rate_limits.seven_day}') || exit 0
+        [ "$usage" = "$(cat "$usage_file" 2>/dev/null)" ] && exit 0
+        printf '%s\n' "$usage" > "$usage_file.$$" && mv -f "$usage_file.$$" "$usage_file"
+    ) 2>/dev/null
+fi
+
 user=$(whoami)
 host=$(hostname -s)
 dir=$(basename "$cwd")
@@ -206,20 +218,6 @@ if [ ${#rate_parts[@]} -gt 0 ]; then
     rate_str="${rate_parts[0]}"
     [ ${#rate_parts[@]} -gt 1 ] && rate_str="${rate_str}  ${rate_parts[1]}"
     parts+=("$rate_str")
-fi
-
-# open PRs, as the control-panel mod last counted them
-pr_file="$HOME/.claude/control-panel-status.json"
-if [ -f "$pr_file" ]; then
-    age=$(( $(date +%s) - $(stat -f %m "$pr_file" 2>/dev/null || stat -c %Y "$pr_file") ))
-    if [ "$age" -lt 900 ]; then
-        read -r prs failing running green < <(jq -r '"\(.prs) \(.failing) \(.running) \(.green)"' "$pr_file")
-        pr_str="${PINK}${ICON_PR} ${prs}"
-        [ "$failing" -gt 0 ] 2>/dev/null && pr_str="${pr_str} ${BAD}✗${failing}"
-        [ "$running" -gt 0 ] 2>/dev/null && pr_str="${pr_str} ${WARN}●${running}"
-        [ "$green" -gt 0 ] 2>/dev/null && pr_str="${pr_str} ${OK}✓${green}"
-        parts+=("$(printf "${pr_str}${RESET}")")
-    fi
 fi
 
 sep="$(printf " ${RULE}│${RESET} ")"

@@ -2,7 +2,10 @@
   "env": {
     "CLAUDE_AFK_TIMEOUT_MS": "3600000",
     "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "0",
-    "CLAUDE_CODE_PLUGIN_DIRS": "~/Developer/claude-plugins/glamour-levels"
+    "CLAUDE_CODE_EXPERIMENTAL_CODE_MODE": "1",
+    "DD_MCP_DOMAIN": "mcp.datadoghq.com",
+    "DD_MCP_TOOLSETS": "core,alerting,dashboards,visualizations",
+    "CLAUDE_CODE_PLUGIN_DIRS": "~/Developer/claude-plugins/readable:~/Developer/claude-plugins/gh-account"
   },
   "attribution": {
     "commit": "",
@@ -10,9 +13,17 @@
   },
   "permissions": {
     "allow": [
+      "mcp__conveyor__request_deploy_approval",
+      "mcp__conveyor__request_merge",
       "mcp__atlassian__searchJiraIssuesUsingJql",
       "Edit(~/.claude/dev-mods/**)",
-      "Write(~/.claude/dev-mods/**)"
+      "Edit(~/Developer/**)",
+      "Bash(bun run prod-smoke.ts)",
+      "Bash(bun run *-staging.ts)",
+      "Bash(bun run shell.ts)",
+      "Bash(bun run bulk-undo.ts)",
+      "Bash(bun run portal-claim.ts)",
+      "Bash(bun run arcade-themes.ts)"
     ],
     "defaultMode": "auto"
   },
@@ -27,6 +38,7 @@
     "clerk-testing": "off",
     "clerk-webhooks": "off",
     "find-skills": "off",
+    "orchestrate": "off",
     "frontend-design": "off",
     "use-railway": "off",
     "vercel-react-best-practices": "off",
@@ -35,28 +47,16 @@
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "^(startup|resume|clear|compact|fork)$",
         "hooks": [
           {
             "type": "command",
-            "command": "bash '/Users/emtb/.claude/hooks/herdr-agent-state.sh' session",
-            "timeout": 10
+            "command": "/bin/sh -c 'rex __internal session-start --agent claude 2>/dev/null || true'",
+            "timeout": 5
           },
           {
             "type": "command",
-            "command": "python3 /Users/emtb/.claude/hooks/wag-task-context.py",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "SessionEnd": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 /Users/emtb/.claude/hooks/wag-task-context.py",
-            "timeout": 5
+            "command": "/bin/sh -c '\"$HOME/.local/bin/tracks\" hook 2>/dev/null || true'",
+            "timeout": 2
           }
         ]
       }
@@ -66,24 +66,106 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 /Users/emtb/.claude/hooks/wag-task-context.py",
-            "timeout": 5
+            "command": "/bin/sh -c '\"$HOME/.local/bin/tracks\" hook 2>/dev/null || true'",
+            "timeout": 2
           }
         ]
       }
     ],
-    "PostToolUse": [
+    "Stop": [
       {
-        "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit",
         "hooks": [
           {
             "type": "command",
-            "command": "python3 /Users/emtb/.claude/hooks/wag-task-context.py",
-            "timeout": 5
+            "command": "/bin/sh -c '\"$HOME/.local/bin/tracks\" hook 2>/dev/null || true'",
+            "timeout": 2
           }
         ]
       }
-    ]
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c '\"$HOME/.local/bin/tracks\" hook 2>/dev/null || true'",
+            "timeout": 2
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c '\"$HOME/.local/bin/tracks\" hook 2>/dev/null || true'",
+            "timeout": 2
+          },
+          {
+            "type": "command",
+            "command": "/bin/sh -c '\"$HOME/.local/bin/tracks\" permission 2>/dev/null || true'",
+            "timeout": 3600
+          }
+        ]
+      }
+    ],
+    "Elicitation": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c '\"$HOME/.local/bin/tracks\" elicitation 2>/dev/null || true'",
+            "timeout": 3600
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c '\"$HOME/.local/bin/tracks\" hook 2>/dev/null || true'",
+            "timeout": 2
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c '\"$HOME/.local/bin/tracks\" hook 2>/dev/null || true'",
+            "timeout": 2
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c '\"$HOME/.local/bin/tracks\" hook 2>/dev/null || true'",
+            "timeout": 2
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c '\"$HOME/.local/bin/tracks\" hook 2>/dev/null || true'",
+            "timeout": 2
+          }
+        ]
+      }
+    ],
+    "StopFailure": []
   },
   "statusLine": {
     "type": "command",
@@ -91,11 +173,17 @@
   },
   "enabledPlugins": {
     "superpowers@claude-plugins-official": false,
-    "swift-lsp@claude-plugins-official": true,
-    "typesafe@typesafe-ai": true,
+    "swift-lsp@claude-plugins-official": false,
+    "typesafe@typesafe-ai": false,
     "datadog@claude-plugins-official": true,
-    "code-modernization@claude-plugins-official": true,
-    "whiteaway@whiteaway": true
+    "code-modernization@claude-plugins-official": false,
+    "agent-progress@skills-dir": false,
+    "whiteaway@whiteaway": true,
+    "core@whiteaway": true,
+    "hatch@whiteaway": true,
+    "ops@whiteaway": true,
+    "workflows@whiteaway": true,
+    "architecture@whiteaway": true
   },
   "extraKnownMarketplaces": {
     "typesafe-ai": {
@@ -106,12 +194,13 @@
     },
     "whiteaway": {
       "source": {
-        "source": "directory",
-        "path": "/Users/emtb/Developer/wag/worktrees/agent-plugins-whiteaway"
-      }
+        "source": "git",
+        "url": "git@github.com:whiteaway/agent-plugins.git"
+      },
+      "autoUpdate": true
     }
   },
-  "outputStyle": "Concise",
+  "outputStyle": "Proactive",
   "effortLevel": "medium",
   "modelSettings": {
     "claude-opus-5": {
@@ -124,7 +213,14 @@
       "effortLevel": "medium"
     }
   },
+  "awaySummaryEnabled": false,
   "pluginConfigs": {
+    "gh-account": {
+      "options": {
+        "rules": "~/Developer/wag=emilthaudalwg, org:whiteaway=emilthaudalwg, org:emilthaudal=emilthaudal",
+        "default": "emilthaudal"
+      }
+    },
     "code-modernization@claude-plugins-official": {
       "options": {
         "track": "auto",
@@ -136,5 +232,6 @@
   },
   "skipDangerousModePermissionPrompt": true,
   "skipWorkflowUsageWarning": true,
-  "theme": "auto"
+  "theme": "custom:rex",
+  "editorMode": "normal"
 }

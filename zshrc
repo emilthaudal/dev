@@ -44,7 +44,14 @@ source /opt/homebrew/share/zsh-you-should-use/you-should-use.plugin.zsh
 # ── KEYBINDINGS ─────────────────────────────────────────────────────────────
 bindkey '^[^[[D' backward-word   # alt+left  — word jump
 bindkey '^[^[[C' forward-word    # alt+right — word jump
-# (up/down arrow history search is handled by atuin below)
+# up/down: walk history matching what's typed so far ("hatch " + ↑ → hatch commands only)
+autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
+zle -N up-line-or-beginning-search
+zle -N down-line-or-beginning-search
+bindkey '^[[A' up-line-or-beginning-search   # normal mode
+bindkey '^[OA' up-line-or-beginning-search   # application mode
+bindkey '^[[B' down-line-or-beginning-search
+bindkey '^[OB' down-line-or-beginning-search
 
 # ── BUN COMPLETIONS ─────────────────────────────────────────────────────────
 [ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
