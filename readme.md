@@ -36,9 +36,7 @@ Each tool sets its own theme, and they don't all match right now:
 
 Config: `~/.config/rex/init.lua` (copy in `rex/init.lua`). Reload with `rex config reload`.
 
-It loads two Lua files from other repos:
-- `~/Developer/orchestrator/rex/agents.lua`: cmd+shift+j jumps to the next agent waiting for you, cmd+shift+o goes back to the orchestrator
-- `~/Developer/prism/rex/tracks.lua`: cmd+shift+h floats the tracks pane, cmd+shift+k jumps to the track that needs you most
+It loads `~/Developer/prism/rex/tracks.lua` from the Prism repo: cmd+shift+h floats the tracks pane, cmd+shift+k jumps to the track that needs you most.
 
 The Ghostty and herdr configs that used to live here are in git history (last at `54aa5ac`).
 
